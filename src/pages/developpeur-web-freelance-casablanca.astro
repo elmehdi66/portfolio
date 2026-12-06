@@ -2,33 +2,41 @@
 import Layout from '../layouts/Layout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import SectionHead from '../components/SectionHead.astro';
-import ReferenceList from '../components/ReferenceList.astro';
 import Faq from '../components/Faq.astro';
 import Icon from '../components/Icon.astro';
-import { services } from '../data/services';
-import { projects, references } from '../data/projects';
 import { site, whatsappUrl } from '../data/site';
+import { formatPrice } from '../data/pricing';
 import { breadcrumbSchema, businessSchema, faqSchema } from '../data/schema';
 
-const why = [
-  { t: 'Rendez-vous physiques possibles', x: 'Pour les entreprises basées à Casablanca, un échange en personne est possible pour cadrer le projet, ce qui simplifie souvent la prise de besoin.' },
-  { t: 'Connaissance du tissu local', x: 'Casablanca concentre une grande partie des PME, startups et agences du Maroc : je connais les attentes courantes de ces clients, du site vitrine à l’outil de gestion interne.' },
-  { t: 'Même fuseau, mêmes horaires', x: 'Pas de délai de réponse lié au décalage horaire : on avance au rythme de votre équipe.' },
-  { t: 'Devis et paiement en dirhams', x: 'Une facturation simple, sans les complications administratives d’un prestataire à l’étranger.' },
+// Projets pour des structures basées à Casablanca (faits repris de src/data/projects.ts).
+const casaWork = [
+  { name: 'Moroccan Leadership Institute', sector: 'Formation des dirigeants', ctx: 'Freelance', href: '/realisations/mli/', internal: true, x: 'Site institutionnel bilingue français / anglais et Program Builder : les visiteurs composent leur parcours de formation avec l’aide d’un assistant IA.' },
+  { name: 'Artimezia', sector: 'École d’art', ctx: 'Freelance', href: '/realisations/artimezia/', internal: true, x: 'Plateforme bilingue anglais / arabe, écrite de droite à gauche en arabe : catalogue de formations filtrable, demandes d’inscription et back-office.' },
+  { name: 'HP Immo', sector: 'Rendu 3D immobilier', ctx: 'Freelance', href: 'https://immocom-3d.com/', internal: false, x: 'Site vitrine immersif pour présenter des projets immobiliers : passage du plan au rendu, comparateur et maquette 3D interactive.' },
+  { name: 'Pigeon Express Worldwide', sector: 'Transit et logistique', ctx: 'Freelance', href: 'https://www.pigeon-worldwide.com/', internal: false, x: 'Présentation des services, suivi d’expédition et espace client développé sous Laravel.' },
+  { name: 'Lincoln Casablanca', sector: 'Patrimoine et hôtellerie', ctx: 'En agence', href: 'https://lincoln-casablanca.com/', internal: false, x: 'Site racontant la renaissance de l’hôtel Lincoln, bâti en 1917 en plein centre-ville : frise chronologique et animations.' },
+  { name: 'Blanca TV', sector: 'Média arabophone', ctx: 'Application web', href: 'https://blancatv.ma/', internal: false, x: 'Média en ligne casablancais : articles, émissions vidéo, commentaires et back-office de publication.' },
+];
+
+const local = [
+  { t: 'On se voit à Casablanca', x: 'Le premier rendez-vous peut se faire dans vos locaux. Ensuite, on avance sur WhatsApp et en visio, au rythme de votre équipe, sans décalage horaire.' },
+  { t: 'Les usages marocains, dès le départ', x: 'Contact et commande par WhatsApp, paiement à la livraison, transporteur local (j’ai intégré l’API Cathedis pour ProSalon), paiement par carte en option.' },
+  { t: 'Français, arabe et anglais', x: 'Des sites bilingues, y compris en arabe écrit de droite à gauche, comme pour Artimezia ou la boutique ProSalon en français et en arabe.' },
+  { t: 'Devis et facture en dirhams', x: 'Un devis détaillé et gratuit, une facture en dirhams et un seul interlocuteur, sans intermédiaire ni prestataire à l’étranger.' },
 ];
 
 const localFaq = [
-  { q: 'Combien coûte un site web réalisé par un freelance à Casablanca ?', a: 'Les packs démarrent à 3 500 DH pour un site vitrine, 7 000 DH pour un site professionnel, 9 000 DH pour une boutique en ligne et 15 000 DH pour une application sur mesure. Je fournis ensuite un devis détaillé et gratuit, en dirhams, après un premier échange sur vos besoins.' },
-  { q: 'Peut-on se rencontrer en personne à Casablanca ?', a: 'Oui, un rendez-vous physique est possible à Casablanca pour cadrer le projet, en complément des échanges à distance pendant le développement.' },
-  { q: 'Combien de temps faut-il pour livrer un site vitrine ?', a: 'Pour un site vitrine standard, comptez généralement quelques semaines entre le cadrage et la mise en ligne, selon la disponibilité des contenus et le nombre d’allers-retours de validation.' },
+  { q: 'Peut-on se rencontrer en personne à Casablanca ?', a: 'Oui. Le premier rendez-vous peut se faire dans vos locaux à Casablanca pour cadrer le projet. Le suivi se fait ensuite sur WhatsApp et en visio, avec des points réguliers à chaque étape.' },
+  { q: 'Travaillez-vous aussi avec des entreprises hors de Casablanca ?', a: 'Oui, partout au Maroc et à l’international, entièrement à distance si besoin. Par exemple, le site du Riad Le Khan Mogador, à Essaouira, et des boutiques qui livrent dans tout le Maroc.' },
+  { q: 'Pouvez-vous réaliser un site en arabe ?', a: 'Oui, en arabe seul ou en version bilingue. La mise en page s’inverse pour l’écriture de droite à gauche : c’est le cas de la plateforme d’Artimezia (anglais / arabe) et de la boutique ProSalon (français / arabe).' },
+  { q: 'Quels moyens de paiement et de livraison pour une boutique en ligne au Maroc ?', a: 'Le paiement à la livraison est inclus. Le paiement par carte dépend du prestataire choisi (CMI, Stripe, PayPal…) et de ses frais : il est chiffré dans le devis. Pour la livraison, je peux connecter votre transporteur, comme Cathedis pour ProSalon.' },
+  { q: 'Combien coûte un site web réalisé par un freelance à Casablanca ?', a: `Un site vitrine démarre à ${formatPrice(3500)}, une boutique en ligne à ${formatPrice(9000)} et une application sur mesure à ${formatPrice(15000)}. Le prix final est fixé dans un devis gratuit, après un premier échange.` },
+  { q: 'Combien de temps faut-il pour livrer un site vitrine ?', a: 'Comptez généralement quelques semaines entre le cadrage et la mise en ligne. Le délai dépend surtout de la disponibilité des textes et des photos, et du nombre d’allers-retours de validation.' },
 ];
-
-const casaRefs = references.filter((r) => /Lincoln|Pigeon|HP Immo|Blanca/.test(r.name));
-const casaCases = projects.filter((p) => ['mli', 'artimezia'].includes(p.slug));
 ---
 <Layout
   title="Développeur web freelance à Casablanca | Gazry Dev"
-  description="Développeur web freelance à Casablanca : sites vitrines, e-commerce, applications Laravel et Next.js pour entreprises et indépendants. Rendez-vous possible, devis gratuit en dirhams."
+  description="Développeur web freelance à Casablanca : sites et applications pour des entreprises casablancaises (MLI, Artimezia, HP Immo, Pigeon Express). Rendez-vous sur place, sites en arabe, devis en dirhams."
   path="/developpeur-web-freelance-casablanca/"
   schema={[businessSchema(), breadcrumbSchema([{ name: 'Développeur web freelance à Casablanca', path: '/developpeur-web-freelance-casablanca/' }]), faqSchema(localFaq)]}
 >
@@ -43,7 +51,14 @@ const casaCases = projects.filter((p) => ['mli', 'artimezia'].includes(p.slug));
       <span class="rise"><span style="--i:2">à Casablanca.</span></span>
     </h1>
     <div class="page-hero__foot">
-      <p class="lede fade-in">Je conçois et développe des sites web, des boutiques en ligne et des applications métier pour les entreprises et les indépendants de Casablanca. Du premier rendez-vous jusqu’à la mise en ligne, avec un seul interlocuteur.</p>
+      <div class="fade-in casa-intro">
+        <p class="lede">Je suis basé à Casablanca et j’y travaille depuis {site.startYear}, en freelance et en agence : pour un institut de formation, une école d’art, un studio de rendu 3D, un transitaire, un média ou l’hôtel Lincoln.</p>
+        <a class="casa-rating" href={site.google.url} target="_blank" rel="noopener">
+          <span class="casa-rating__stars" aria-hidden="true">★★★★★</span>
+          <span class="mono">{site.google.rating} / 5 · {site.google.reviews} avis Google</span>
+          <Icon name="external" size={14} />
+        </a>
+      </div>
       <div class="fade-in casa-cta" style="--delay:0.65s">
         <a class="btn" href="/contact/">Demander un devis gratuit <Icon name="arrow" class="arrow" /></a>
         <a class="btn btn--ghost btn--wa" href={whatsappUrl('Bonjour El Mehdi, je suis à Casablanca et j’ai un projet de site web.')} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
@@ -51,10 +66,27 @@ const casaCases = projects.filter((p) => ['mli', 'artimezia'].includes(p.slug));
     </div>
   </section>
 
-  <section class="wrap section section--flush-top" aria-labelledby="pourquoi">
-    <SectionHead index="01" label="Pourquoi local" id="pourquoi" title="Un partenaire technique sur place." />
+  <section class="wrap section section--flush-top" aria-labelledby="casa-work">
+    <SectionHead index="01" label="À Casablanca" id="casa-work" title="Des projets pour des structures casablancaises." lede="Deux études de cas détaillées et quatre sites en ligne, en freelance ou en agence." />
+    <ol class="cw" role="list">
+      {casaWork.map((w, i) => (
+        <li data-reveal style={`--d:${i % 3}`}>
+          <a class="cw__row" href={w.href} {...(w.internal ? {} : { target: '_blank', rel: 'noopener' })}>
+            <span class="mono cw__n">0{i + 1}</span>
+            <span class="cw__name">{w.name}</span>
+            <span class="cw__meta mono">{w.sector} · {w.ctx}</span>
+            <span class="cw__x">{w.x}</span>
+            <span class="cw__go">{w.internal ? <>Étude de cas <Icon name="arrow" size={16} /></> : <>Voir le site <Icon name="external" size={14} /></>}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap section section--flush-top" aria-labelledby="local">
+    <SectionHead index="02" label="Travailler en local" id="local" title="Ce qui change avec un développeur sur place." />
     <div class="why">
-      {why.map((w, i) => (
+      {local.map((w, i) => (
         <div class="why__item" data-reveal style={`--d:${i}`}>
           <p class="mono why__n">0{i + 1}</p>
           <h3>{w.t}</h3>
@@ -64,45 +96,49 @@ const casaCases = projects.filter((p) => ['mli', 'artimezia'].includes(p.slug));
     </div>
   </section>
 
-  <section class="wrap section section--flush-top" aria-labelledby="prestations">
-    <SectionHead index="02" label="Prestations" id="prestations" title="Ce que je réalise pour les entreprises casablancaises." />
-    <ul class="casa-svc" role="list">
-      {services.map((s) => (
-        <li data-reveal>
-          <a href={`/services/#${s.id}`}>
-            <span class="casa-svc__t">{s.title}</span>
-            <span class="casa-svc__x">{s.short}</span>
-            <Icon name="arrow" />
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section class="wrap section section--flush-top" aria-labelledby="casa-refs">
-    <SectionHead index="03" label="Références" id="casa-refs" title="Quelques projets pour des structures casablancaises." />
-    <div class="casa-feats">
-      {casaCases.map((p) => (
-        <a class="casa-feat" href={`/realisations/${p.slug}/`} data-reveal>
-          <span class="label">Étude de cas</span>
-          <span class="casa-feat__n">{p.client}</span>
-          <span class="casa-feat__x">{p.summary}</span>
-          <span class="arrow-link">Lire l’étude de cas <Icon name="arrow" /></span>
-        </a>
-      ))}
+  <section class="wrap section section--flush-top" aria-labelledby="offre">
+    <SectionHead index="03" label="Prestations et tarifs" id="offre" title="Du site vitrine à l’application métier." />
+    <div class="offre" data-reveal>
+      <p>Sites vitrines dès {formatPrice(3500)}, boutiques en ligne dès {formatPrice(9000)}, applications web sur mesure dès {formatPrice(15000)}, ainsi que la maintenance et les intégrations d’API pour un site existant.</p>
+      <p class="offre__links">
+        <a class="arrow-link" href="/services/">Le détail des services <Icon name="arrow" /></a>
+        <a class="arrow-link" href="/tarifs/">Les tarifs <Icon name="arrow" /></a>
+      </p>
     </div>
-    <div class="casa-list"><ReferenceList items={casaRefs} /></div>
   </section>
 
   <section class="wrap section section--flush-top" aria-labelledby="faq">
-    <SectionHead index="04" label="Questions fréquentes" id="faq" title="Ce qu’on me demande le plus souvent." />
+    <SectionHead index="04" label="Questions fréquentes" id="faq" title="Ce que me demandent les entreprises casablancaises." />
     <div class="faq-wrap"><Faq items={localFaq} /></div>
   </section>
 </Layout>
 
 <style>
   .section--flush-top { padding-top: 0; }
+  .casa-intro { display: grid; gap: 1rem; }
+  .casa-rating { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--ink-2); justify-self: start; }
+  .casa-rating:hover { color: var(--clay-ink); }
+  .casa-rating__stars { color: var(--clay); letter-spacing: 0.1em; }
   .casa-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  .cw { margin-top: clamp(2rem, 4vw, 3.5rem); border-top: 1px solid var(--line); }
+  .cw li { border-bottom: 1px solid var(--line); }
+  .cw__row { display: grid; grid-template-columns: 2.25rem 1fr; gap: 0.35rem 1rem; padding: 1.35rem 0; align-items: baseline; }
+  .cw__n { color: var(--clay); grid-row: 1 / span 4; }
+  .cw__name { font-family: var(--f-display); font-weight: 600; font-size: var(--t-lg); letter-spacing: -0.025em; line-height: 1.1; }
+  .cw__meta { color: var(--ink-3); }
+  .cw__x { color: var(--ink-2); max-width: 44rem; }
+  .cw__go { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; margin-top: 0.25rem; }
+  .cw__row:hover .cw__name { color: var(--clay-ink); }
+  @media (min-width: 980px) {
+    .cw__row { grid-template-columns: 3rem minmax(0, 4fr) minmax(0, 6fr) auto; column-gap: var(--gutter); }
+    .cw__n { grid-row: 1 / span 2; }
+    .cw__name { grid-column: 2; grid-row: 1; }
+    .cw__meta { grid-column: 2; grid-row: 2; }
+    .cw__x { grid-column: 3; grid-row: 1 / span 2; }
+    .cw__go { grid-column: 4; grid-row: 1; margin-top: 0; white-space: nowrap; }
+  }
+
   .why { margin-top: clamp(2rem, 4vw, 3.5rem); display: grid; gap: 2rem; }
   .why__item { padding-top: 1.25rem; border-top: 1px solid var(--line); display: grid; gap: 0.6rem; align-content: start; }
   .why__n { color: var(--clay); }
@@ -111,21 +147,8 @@ const casaCases = projects.filter((p) => ['mli', 'artimezia'].includes(p.slug));
   @media (min-width: 760px) { .why { grid-template-columns: 1fr 1fr; column-gap: var(--gutter); } }
   @media (min-width: 1200px) { .why { grid-template-columns: repeat(4, 1fr); } }
 
-  .casa-svc { margin-top: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--line); }
-  .casa-svc li { border-bottom: 1px solid var(--line); }
-  .casa-svc a { display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 1rem; padding: 1.25rem 0; align-items: baseline; }
-  .casa-svc__t { font-family: var(--f-display); font-weight: 600; font-size: var(--t-lg); letter-spacing: -0.025em; }
-  .casa-svc__x { grid-column: 1; color: var(--ink-2); }
-  .casa-svc a :global(svg) { grid-column: 2; grid-row: 1; transition: transform 0.4s var(--ease-out); }
-  .casa-svc a:hover :global(svg) { transform: translateX(5px); color: var(--clay); }
-  @media (min-width: 900px) { .casa-svc a { grid-template-columns: 5fr 6fr auto; } .casa-svc__x { grid-column: 2; } .casa-svc a :global(svg) { grid-column: 3; } }
-
-  .casa-feats { margin-top: clamp(2rem, 4vw, 3rem); display: grid; gap: var(--gutter); }
-  @media (min-width: 900px) { .casa-feats { grid-template-columns: 1fr 1fr; } }
-  .casa-feat { display: grid; gap: 0.6rem; padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: var(--radius-lg); background: var(--paper-2); }
-  .casa-feat__n { font-family: var(--f-display); font-weight: 600; font-size: var(--t-xl); letter-spacing: -0.04em; line-height: 1; }
-  .casa-feat__x { color: var(--ink-2); max-width: 40rem; }
-  .casa-list { margin-top: 2rem; }
+  .offre { margin-top: clamp(1.5rem, 3vw, 2.5rem); display: grid; gap: 1.25rem; max-width: 46rem; font-size: var(--t-md); }
+  .offre__links { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
   .faq-wrap { margin-top: clamp(2rem, 4vw, 3rem); }
-  @media (min-width: 980px) { .faq-wrap { margin-left: calc(25% + var(--gutter) * 0.75); } }
+  @media (min-width: 980px) { .offre, .faq-wrap { margin-left: calc(25% + var(--gutter) * 0.75); } }
 </style>
