@@ -14,7 +14,10 @@ Astro 7 statique → `dist/` à téléverser dans `public_html` (Hostinger). CSS
 - Aucun lien interne cassé (497 vérifiés), pas de débordement horizontal (390 px et 1440 px).
 
 ## Déploiement
-Dernière mise en ligne : 19/11/2026 (commit 6958858 : tarifs allégés, avis Google, Brands & Beauty). Sauvegarde de la version précédente : `gazry-dev-public_html.zip` à la racine de l'hébergement (hors `public_html`). Fichiers hors build laissés en place dans `public_html` : `.git/`, `dd/`, `BingSiteAuth.xml`, anciens fichiers du site précédent (`old.html`, `styles.css`, `README.md`, `LICENSE`, `elmehdi-ghazri.jpg`, `developpeur-web-freelance-casablanca.html`).
+Dernière mise en ligne : 06/12/2026 (commit 66d334a : page Casablanca réécrite, dates réelles dans le sitemap). `_research/dist-live/` = copie du build en ligne, pour ne déployer ensuite que les fichiers modifiés. Sauvegarde d'une version antérieure : `gazry-dev-public_html.zip` à la racine de l'hébergement (hors `public_html`). Fichiers hors build laissés en place dans `public_html` : `.git/`, `dd/`, `BingSiteAuth.xml`, anciens fichiers du site précédent (`old.html`, `styles.css`, `README.md`, `LICENSE`, `elmehdi-ghazri.jpg`, `developpeur-web-freelance-casablanca.html`).
+
+## Search Console (06/12/2026)
+Indexées : accueil, contact, tarifs, réalisations, à propos, Artimezia, Masoku, page Casablanca. Indexation demandée : MLI, ProSalon, Services, page Casablanca (nouvelle version). Les URL `/contact/?pack=…` sont normalement exclues (canonique vers `/contact/`).
 
 ## Reste à faire / à valider par El Mehdi
 1. Envoyer un vrai message test depuis /contact/ après mise en ligne (vérifier la réception sur le template EmailJS).
